@@ -52,6 +52,14 @@ export class CellApi extends BaseAPI {
   updateCell(_, _, _, _) {}
   updateCellVersion(_, _, _) {}
 }
+export class CommandRoutinesApi extends BaseAPI {
+  getCommandRoutineRun(_, _, _, _) {}
+  listCommandRoutineRuns(_, _) {}
+  listControllerCommandRoutineRuns(_, _, _) {}
+  planCommandRoutine(_, _, _) {}
+  startCommandRoutineRun(_, _, _, _, _) {}
+  stopCommandRoutineRun(_, _, _, _) {}
+}
 export class Configuration {
   constructor(_) {}
   isJsonMime(_) {}
@@ -85,6 +93,7 @@ export class DatasetsApi extends BaseAPI {
   getDataset(_, _, _, _) {}
   getDatasets(_, _, _, _) {}
   localizeDatasetFramePose(_, _, _, _, _, _) {}
+  resolveDatasetCommandRoutine(_, _, _, _, _) {}
   resolveDatasetFramePose(_, _, _, _, _, _) {}
 }
 export class JoggingApi extends BaseAPI {
@@ -112,18 +121,25 @@ export class MotionGroupApi extends BaseAPI {
 export class MotionGroupModelsApi extends BaseAPI {
   copyMotionGroupModel(_, _, _, _) {}
   deleteExperimentalMotionGroupModel(_, _, _) {}
-  exportMotionGroupModel(_, _, _) {}
+  exportMotionGroupModel(_, _, _, _) {}
   getConfigurationForMotionGroup(_, _) {}
+  getExperimentalMotionGroupDynamicModel(_, _, _) {}
+  getExperimentalMotionGroupHomejoints(_, _, _) {}
+  getExperimentalMotionGroupLimitModel(_, _, _) {}
   getMotionGroupCollisionModel(_, _) {}
   getMotionGroupDynamicModel(_, _) {}
   getMotionGroupGlbModel(_, _) {}
   getMotionGroupHomejoints(_, _) {}
   getMotionGroupKinematicModel(_, _) {}
   getMotionGroupLimitModel(_, _) {}
+  getMotionGroupModelVersions(_, _, _) {}
   getMotionGroupModels(_) {}
   getMotionGroupModelsCatalog(_) {}
   getMotionGroupUsdModel(_, _) {}
   importMotionGroupModel(_, _) {}
+  setExperimentalMotionGroupDynamicModel(_, _, _, _) {}
+  setExperimentalMotionGroupHomejoints(_, _, _, _) {}
+  setExperimentalMotionGroupLimitModel(_, _, _, _) {}
 }
 export class Nova {
   api
@@ -163,6 +179,13 @@ export class RobotConfigurationsApi extends BaseAPI {
 export class SessionApi extends BaseAPI {
   getSession(_) {}
 }
+export class StoreBucketApi extends BaseAPI {
+  createBucket(_, _, _) {}
+  deleteBucket(_, _, _) {}
+  getBucket(_, _, _) {}
+  listBuckets(_, _) {}
+  updateBucket(_, _, _, _) {}
+}
 export class StoreCollisionComponentsApi extends BaseAPI {
   deleteStoredCollider(_, _, _) {}
   deleteStoredCollisionLinkChain(_, _, _) {}
@@ -190,9 +213,12 @@ export class StoreCollisionSetupsApi extends BaseAPI {
 export class StoreObjectApi extends BaseAPI {
   clearAllObjects(_, _) {}
   deleteObject(_, _, _) {}
-  getObject(_, _, _) {}
-  getObjectMetadata(_, _, _) {}
+  getObject(_, _, _, _) {}
+  getObjectMetadata(_, _, _, _) {}
+  getStorageUsage(_, _) {}
   listAllObjectKeys(_, _) {}
+  listObjectKeys(_, _, _, _, _) {}
+  listObjectVersions(_, _, _, _, _) {}
   storeObject(_, _, _, _, _) {}
 }
 export class SystemApi extends BaseAPI {
@@ -204,6 +230,7 @@ export class SystemApi extends BaseAPI {
   getNetworkInterfaces(_) {}
   getNetworkState(_) {}
   getSystemFeatures(_) {}
+  getSystemPlatform(_) {}
   getSystemStatus(_) {}
   getSystemVersion(_) {}
   listConfigurationResources(_) {}
@@ -244,10 +271,12 @@ export class VirtualControllerApi extends BaseAPI {
   getMotionGroupState(_, _, _, _) {}
   getMotionGroups(_, _, _) {}
   getOperationMode(_, _, _) {}
+  getVirtualControllerCurrentTcp(_, _, _, _) {}
   getVirtualControllerMounting(_, _, _, _) {}
   getVirtualControllerSafetyZones(_, _, _) {}
   listVirtualControllerCoordinateSystems(_, _, _) {}
   listVirtualControllerTcps(_, _, _, _) {}
+  selectVirtualControllerTcp(_, _, _, _, _) {}
   setEmergencyStop(_, _, _, _) {}
   setMotionGroupState(_, _, _, _, _) {}
   setOperationMode(_, _, _, _) {}
@@ -279,6 +308,9 @@ export function BUSInputsOutputsApiFp(_) {}
 export function CellApiAxiosParamCreator(_) {}
 export function CellApiFactory(_, _, _) {}
 export function CellApiFp(_) {}
+export function CommandRoutinesApiAxiosParamCreator(_) {}
+export function CommandRoutinesApiFactory(_, _, _) {}
+export function CommandRoutinesApiFp(_) {}
 export function ControllerApiAxiosParamCreator(_) {}
 export function ControllerApiFactory(_, _, _) {}
 export function ControllerApiFp(_) {}
@@ -315,6 +347,9 @@ export function RobotConfigurationsApiFp(_) {}
 export function SessionApiAxiosParamCreator(_) {}
 export function SessionApiFactory(_, _, _) {}
 export function SessionApiFp(_) {}
+export function StoreBucketApiAxiosParamCreator(_) {}
+export function StoreBucketApiFactory(_, _, _) {}
+export function StoreBucketApiFp(_) {}
 export function StoreCollisionComponentsApiAxiosParamCreator(_) {}
 export function StoreCollisionComponentsApiFactory(_, _, _) {}
 export function StoreCollisionComponentsApiFp(_) {}
@@ -389,12 +424,17 @@ export var COLLECTION_FORMATS /* const */
 export var ColliderValueSourceEnum /* const */
 export var CollisionErrorKindEnum /* const */
 export var CollisionSetupValueSourceEnum /* const */
+export var CommandRoutineErrorCode /* const */
+export var CommandRoutineFailureCause /* const */
+export var CommandRoutineRunState /* const */
 export var Comparator /* const */
 export var ConfigurationArchiveStatusCreatingStatusEnum /* const */
 export var ConfigurationArchiveStatusErrorStatusEnum /* const */
 export var ConfigurationArchiveStatusSuccessStatusEnum /* const */
+export var ControllerCoordinateSystemReferenceTypeEnum /* const */
 export var ConvexHullShapeTypeEnum /* const */
 export var CylinderShapeTypeEnum /* const */
+export var DatasetFrameReferenceTypeEnum /* const */
 export var DatasetPoseReferenceTypeEnum /* const */
 export var Direction /* const */
 export var DirectionConstraintConstraintNameEnum /* const */
@@ -434,7 +474,7 @@ export var InitializeJoggingRequestMessageTypeEnum /* const */
 export var InitializeJoggingResponseKindEnum /* const */
 export var InitializeMovementRequestMessageTypeEnum /* const */
 export var InitializeMovementResponseKindEnum /* const */
-export var InlinePoseReferenceTypeEnum /* const */
+export var InlinePoseTypeEnum /* const */
 export var IntegerValueValueTypeEnum /* const */
 export var InvalidDofErrorKindEnum /* const */
 export var IOAllOfExpressionTypeEnum /* const */
@@ -483,6 +523,7 @@ export var OperationMode /* const */
 export var operationServerMap /* const */
 export var OptimizeMotionCommandsStatisticsTerminationReasonEnum /* const */
 export var OrientationType /* const */
+export var OtherControllerKindEnum /* const */
 export var PathCartesianPTPPathDefinitionNameEnum /* const */
 export var PathCirclePathDefinitionNameEnum /* const */
 export var PathCubicSplinePathDefinitionNameEnum /* const */
@@ -528,6 +569,7 @@ export var SingularityTypeEnum /* const */
 export var Snap7IOArea /* const */
 export var Snap7IODirection /* const */
 export var Snap7IOTypeEnum /* const */
+export var SpecifiedKinematicConfigurationTypeEnum /* const */
 export var SphereShapeTypeEnum /* const */
 export var StartMovementRequestMessageTypeEnum /* const */
 export var StartMovementResponseKindEnum /* const */
@@ -556,9 +598,11 @@ export var UnitType /* const */
 export var UniversalrobotsControllerKindEnum /* const */
 export var UnpauseActionChunksRequestMessageTypeEnum /* const */
 export var UnpauseActionChunksResponseKindEnum /* const */
+export var UnspecifiedKinematicConfigurationTypeEnum /* const */
 export var VirtualControllerKindEnum /* const */
 export var WaitForIOCommandTypeEnum /* const */
 export var WaitForTimeCommandTypeEnum /* const */
+export var WorldFrameReferenceTypeEnum /* const */
 export var YaskawaControllerKindEnum /* const */
 export var ZodValidationErrorErrorCodeEnum /* const */
 // #endregion
