@@ -54,10 +54,17 @@ export interface AddTrajectoryRequest {
   'motion_group': string;
   'trajectory': JointTrajectory;
   'tcp'?: string;
+  'external_tool_coordinate_system'?: string;
 }
 export interface AddTrajectoryResponse {
   'trajectory'?: string;
   'error'?: AddTrajectoryError;
+}
+export interface AnchoredPose {
+  'pose': Pose;
+  'frame': FrameReference;
+  'tcp': string;
+  'kinematic_configuration': AnchoredKinematicConfiguration;
 }
 export interface ApiVersion {
   'version': string;
@@ -111,6 +118,15 @@ export interface Box {
   'size_y': number;
   'size_z': number;
   'box_type': BoxBoxTypeEnum;
+}
+export interface Bucket {
+  'name': string;
+  'versioning'?: BucketVersioning;
+}
+export interface BucketVersioning {
+  'min_versions'?: number;
+  'max_age_days'?: number;
+  'max_versions'?: number;
 }
 export interface BusIODescription {
   'io': string;
@@ -205,6 +221,10 @@ export interface Capsule {
   'shape_type': CapsuleShapeTypeEnum;
   'radius': number;
   'cylinder_height': number;
+}
+export interface CartesianForce {
+  'force': Array<number>;
+  'moment': Array<number>;
 }
 export interface CartesianLimits {
   'velocity'?: number;
@@ -401,6 +421,39 @@ export interface CommandRoutine {
   'created_at'?: string;
   'updated_at'?: string;
 }
+export interface CommandRoutineFailure {
+  'code': CommandRoutineErrorCode;
+  'cause'?: CommandRoutineFailureCause;
+  'message': string;
+  'command_index'?: number;
+  'error_feedback'?: CommandRoutineFailureErrorFeedback;
+  'trajectory_error'?: AddTrajectoryError;
+  'error_location_on_trajectory'?: number;
+  'joint_trajectory'?: JointTrajectory;
+}
+export interface CommandRoutinePlanCommand {
+  'location': number;
+  'command': Command;
+  'tcp'?: string;
+  'generated_path'?: Array<MotionCommand>;
+}
+export interface CommandRoutineRun {
+  'run': string;
+  'controller': string;
+  'command_routine': string;
+  'dataset'?: string;
+  'motion_group'?: MotionGroupReference;
+  'state': CommandRoutineRunState;
+  'current_command_index'?: number;
+  'current_location'?: number;
+  'created_at': string;
+  'started_at'?: string;
+  'ended_at'?: string;
+  'error'?: CommandRoutineFailure;
+}
+export interface CommandRoutineRunList {
+  'runs': Array<CommandRoutineRun>;
+}
 export interface ConfigurationArchiveStatusCreating {
   'status': ConfigurationArchiveStatusCreatingStatusEnum;
   'progress': number;
@@ -431,7 +484,6 @@ export interface ConfigurationResource {
 export interface ConfiguredPose {
   'pose': Pose;
   'kinematic_configuration'?: KinematicConfiguration;
-  'frame'?: string;
 }
 export interface ConfiguredPoseInverse422Response {
   'detail'?: Array<ValidationError>;
@@ -444,6 +496,7 @@ export interface ConfiguredPoseInverseRequest {
   'motion_group_model': string;
   'tcp_poses': Array<ConfiguredPose>;
   'tcp_offset'?: Pose;
+  'external_tool_coordinate_system'?: Pose;
   'mounting'?: Pose;
   'joint_position_limits'?: Array<LimitRange>;
   'collision_setups'?: {
@@ -476,6 +529,11 @@ export interface ContainerResources {
 export interface ContainerStorage {
   'mount_path': string;
   'capacity': string;
+}
+export interface ControllerCoordinateSystemReference {
+  'type': ControllerCoordinateSystemReferenceTypeEnum;
+  'controller': string;
+  'coordinate_system': string;
 }
 export interface ControllerDescription {
   'connected_motion_groups': Array<string>;
@@ -557,10 +615,15 @@ export interface DatasetFrame {
     [key: string]: string;
   };
 }
+export interface DatasetFrameReference {
+  'type': DatasetFrameReferenceTypeEnum;
+  'frame': string;
+}
 export interface DatasetPose {
   'pose': Pose;
-  'kinematic_configuration'?: KinematicConfiguration;
-  'frame'?: string;
+  'frame': FrameReference;
+  'tcp': string;
+  'kinematic_configuration': AnchoredKinematicConfiguration;
   'dataset_pose': string;
   'dataset': string;
   'name'?: string;
@@ -576,7 +639,7 @@ export interface DatasetPoseReference {
   'cell': string;
   'dataset': string;
   'dataset_pose': string;
-  'resolved_pose'?: ConfiguredPose;
+  'resolved_pose'?: AnchoredPose;
   'resolved_at'?: string;
   'source_revision'?: string;
   'metadata'?: {
@@ -768,6 +831,7 @@ export interface ForwardKinematicsRequest {
   'motion_group_model': string;
   'joint_positions': Array<Array<number>>;
   'tcp_offset'?: Pose;
+  'external_tool_coordinate_system'?: Pose;
   'mounting'?: Pose;
 }
 export interface ForwardKinematicsResponse {
@@ -832,6 +896,7 @@ export interface GetTrajectoryResponse {
   'motion_group': string;
   'trajectory': JointTrajectory;
   'tcp': string;
+  'external_tool_coordinate_system'?: string;
 }
 export interface HTTPValidationError {
   'detail'?: Array<ValidationError2>;
@@ -862,6 +927,7 @@ export interface InitializeActionChunksRequest {
   'message_type': InitializeActionChunksRequestMessageTypeEnum;
   'motion_group': string;
   'tcp'?: string;
+  'external_tool_coordinate_system'?: string;
 }
 export interface InitializeActionChunksResponse {
   'message'?: string;
@@ -871,6 +937,7 @@ export interface InitializeJoggingRequest {
   'message_type': InitializeJoggingRequestMessageTypeEnum;
   'motion_group': string;
   'tcp'?: string;
+  'external_tool_coordinate_system'?: string;
 }
 export interface InitializeJoggingResponse {
   'message'?: string;
@@ -888,12 +955,12 @@ export interface InitializeMovementResponse {
   'add_trajectory_error'?: AddTrajectoryError;
   'kind': InitializeMovementResponseKindEnum;
 }
-export interface InlinePoseReference {
+export interface InlinePose {
   'pose': Pose;
-  'kinematic_configuration'?: KinematicConfiguration;
-  'frame'?: string;
-  'type': InlinePoseReferenceTypeEnum;
-  'tcp'?: string;
+  'frame': FrameReference;
+  'tcp': string;
+  'kinematic_configuration': AnchoredKinematicConfiguration;
+  'type': InlinePoseTypeEnum;
   'metadata'?: {
     [key: string]: string;
   };
@@ -921,6 +988,7 @@ export interface InverseKinematicsRequest {
   'motion_group_model': string;
   'tcp_poses': Array<Pose>;
   'tcp_offset'?: Pose;
+  'external_tool_coordinate_system'?: Pose;
   'mounting'?: Pose;
   'joint_position_limits'?: Array<LimitRange>;
   'collision_setups'?: {
@@ -1144,7 +1212,7 @@ export interface ListTrajectoriesResponse {
 }
 export interface LocalPoseReference {
   'type': LocalPoseReferenceTypeEnum;
-  'pose_id': string;
+  'dataset_pose': string;
   'metadata'?: {
     [key: string]: string;
   };
@@ -1292,6 +1360,10 @@ export interface MotionGroupModelDescription {
   'readable_name'?: string;
   'is_custom': boolean;
 }
+export interface MotionGroupModelVersion {
+  'version': string;
+  'is_latest': boolean;
+}
 export interface MotionGroupReference {
   'type': MotionGroupReferenceTypeEnum;
   'id': string;
@@ -1301,6 +1373,7 @@ export interface MotionGroupSetup {
   'cycle_time': number;
   'mounting'?: Pose;
   'tcp_offset'?: Pose;
+  'external_tool_coordinate_system'?: Pose;
   'global_limits'?: LimitSet;
   'payload'?: Payload;
   'collision_setups'?: {
@@ -1313,14 +1386,17 @@ export interface MotionGroupState {
   'motion_group': string;
   'controller': string;
   'joint_position': Array<number>;
+  'joint_velocity'?: Array<number>;
   'joint_limit_reached': MotionGroupStateJointLimitReached;
   'joint_torque'?: Array<number>;
   'joint_current'?: Array<number>;
   'flange_pose'?: Pose;
   'flange_velocity'?: CartesianVelocity;
   'tcp'?: string;
+  'external_tool_coordinate_system'?: string;
   'tcp_pose'?: Pose;
   'tcp_velocity'?: CartesianVelocity;
+  'tcp_force'?: CartesianForce;
   'coordinate_system'?: string;
   'payload'?: string;
   'standstill': boolean;
@@ -1421,6 +1497,22 @@ export interface NetworkState {
   'latency_ms'?: number;
   'bandwidth_mbps'?: number;
 }
+export interface ObjectKeyPage {
+  'keys': Array<string>;
+  'continuation_token'?: string;
+}
+export interface ObjectVersion {
+  'version_id': string;
+  'is_latest': boolean;
+  'is_delete_marker': boolean;
+  'last_modified': string;
+  'size'?: number;
+  'etag'?: string;
+}
+export interface ObjectVersionPage {
+  'versions': Array<ObjectVersion>;
+  'continuation_token'?: string;
+}
 export interface OperationLimits {
   'auto_limits'?: LimitSet;
   'manual_limits'?: LimitSet;
@@ -1458,6 +1550,9 @@ export interface OptimizeMotionCommandsStatistics {
   'computation_time': number;
   'termination_reason': OptimizeMotionCommandsStatisticsTerminationReasonEnum;
   'termination_detail': string;
+}
+export interface OtherController {
+  'kind': OtherControllerKindEnum;
 }
 export interface PathCartesianPTP {
   'target_pose': Pose;
@@ -1545,6 +1640,7 @@ export interface PauseOnIO {
   'io': IOValue;
   'comparator': Comparator;
   'io_origin': IOOrigin;
+  'auto_resume'?: boolean;
 }
 export interface PauseOnIOCommand {
   'type': PauseOnIOCommandTypeEnum;
@@ -1580,6 +1676,17 @@ export interface PlanCollisionFreeRequest {
 export interface PlanCollisionFreeResponse {
   'response': PlanCollisionFreeResponseResponse;
   'motion_commands'?: Array<MotionCommand>;
+}
+export interface PlanCommandRoutineRequest {
+  'command_routine': CommandRoutine;
+  'controller'?: string;
+}
+export interface PlanCommandRoutineResponse {
+  'command_routine': string;
+  'dataset'?: string;
+  'motion_group'?: MotionGroupReference;
+  'joint_trajectory'?: JointTrajectory;
+  'commands': Array<CommandRoutinePlanCommand>;
 }
 export interface Plane {
   'shape_type': PlaneShapeTypeEnum;
@@ -1699,6 +1806,7 @@ export interface ProjectJointPositionDirectionConstraintRequest {
   'joint_positions': Array<Array<number>>;
   'constraint': DirectionConstraint;
   'tcp_offset'?: Pose;
+  'external_tool_coordinate_system'?: Pose;
   'mounting'?: Pose;
   'joint_position_limits'?: Array<LimitRange>;
   'collision_setups'?: {
@@ -1901,9 +2009,21 @@ export interface Snap7IOData {
   'type': Snap7IOTypeEnum;
   'direction': Snap7IODirection;
 }
+export interface SpecifiedKinematicConfiguration {
+  'kinematic_branch': KinematicBranch;
+  'axis_ranges'?: Array<AxisRange>;
+  'type': SpecifiedKinematicConfigurationTypeEnum;
+}
 export interface Sphere {
   'shape_type': SphereShapeTypeEnum;
   'radius': number;
+}
+export interface StartCommandRoutineRunRequest {
+  'command_routine': string;
+  'dataset'?: string;
+  'motion_group'?: MotionGroupReference;
+  'joint_trajectory'?: JointTrajectory;
+  'commands': Array<CommandRoutinePlanCommand>;
 }
 export interface StartMovementRequest {
   'message_type': StartMovementRequestMessageTypeEnum;
@@ -1945,6 +2065,11 @@ export interface StorageKey {
   'source': StorageKeySourceEnum;
   'key': string;
 }
+export interface StorageUsage {
+  'cell_volume_bytes'?: number;
+  'filesystem_total_bytes': number;
+  'filesystem_available_bytes': number;
+}
 export interface StreamIOValuesResponse {
   'io_values': Array<IOValue>;
   'timestamp': string;
@@ -1952,6 +2077,16 @@ export interface StreamIOValuesResponse {
 }
 export interface SystemFeatures {
   'physical_devices_enabled': boolean;
+  'rerun_enabled': boolean;
+  'settings_v2_enabled': boolean;
+}
+export interface SystemHost {
+  'architecture': string;
+  'operating_system': string;
+  'kernel': string;
+}
+export interface SystemPlatform {
+  'hosts': Array<SystemHost>;
 }
 export interface TcpOffset {
   'name': string;
@@ -2008,6 +2143,7 @@ export interface TrajectoryData {
   'motion_group'?: string;
   'data': JointTrajectory;
   'tcp'?: string;
+  'external_tool_coordinate_system'?: string;
 }
 export interface TrajectoryDetails {
   'trajectory': string;
@@ -2058,6 +2194,9 @@ export interface UnpauseActionChunksRequest {
 export interface UnpauseActionChunksResponse {
   'message'?: string;
   'kind': UnpauseActionChunksResponseKindEnum;
+}
+export interface UnspecifiedKinematicConfiguration {
+  'type': UnspecifiedKinematicConfigurationTypeEnum;
 }
 export interface UpdateCellVersionRequest {
   'channel': ReleaseChannel;
@@ -2123,6 +2262,9 @@ export interface Waypoint {
   'timestamp': number;
   'waypoint': WaypointCoordinates;
 }
+export interface WorldFrameReference {
+  'type': WorldFrameReferenceTypeEnum;
+}
 export interface YaskawaController {
   'kind': YaskawaControllerKindEnum;
   'controller_ip': string;
@@ -2163,6 +2305,11 @@ export type AddTrajectoryErrorData = {
   kind: 'TorqueExceededError';
 } & TorqueExceededError;
 export type AddVirtualControllerMotionGroupRequest = MotionGroupFromJson | MotionGroupFromType;
+export type AnchoredKinematicConfiguration = {
+  type: 'specified';
+} & SpecifiedKinematicConfiguration | {
+  type: 'unspecified';
+} & UnspecifiedKinematicConfiguration;
 export type AtReference = typeof AtReference[keyof typeof AtReference];
 export type AtTrigger = {
   type: 'distance';
@@ -2268,6 +2415,10 @@ export type CollisionSetupValueOrKey = {
 } & CollisionSetupValue;
 export type CollisionSetupValueSourceEnum = typeof CollisionSetupValueSourceEnum[keyof typeof CollisionSetupValueSourceEnum];
 export type Command = ExplicitPathMotionCommand | GeneratedPathMotionCommand | MarkerCommand | PauseOnIOCommand | SetIOCommand | WaitForIOCommand | WaitForTimeCommand;
+export type CommandRoutineErrorCode = typeof CommandRoutineErrorCode[keyof typeof CommandRoutineErrorCode];
+export type CommandRoutineFailureCause = typeof CommandRoutineFailureCause[keyof typeof CommandRoutineFailureCause];
+export type CommandRoutineFailureErrorFeedback = ErrorMaxIterationsExceeded | FeedbackCollision | FeedbackCommandsMissing | FeedbackCubicSplineIsNotIncreasing | FeedbackCubicSplineNotAtStartPose | FeedbackDirectionConstraintNoSolutionExists | FeedbackDirectionConstraintNotMet | FeedbackDirectionConstraintNotNormalized | FeedbackInvalidDof | FeedbackInvalidNanValue | FeedbackInvalidSamplingTime | FeedbackJointLimitExceeded | FeedbackNoSolutionInCurrentConfiguration | FeedbackOutOfWorkspace | FeedbackSingularity | FeedbackStartJointsMissing | FeedbackTorqueExceeded;
+export type CommandRoutineRunState = typeof CommandRoutineRunState[keyof typeof CommandRoutineRunState];
 export type Comparator = typeof Comparator[keyof typeof Comparator];
 export type ConfigurationArchiveStatus = {
   status: 'creating';
@@ -2280,9 +2431,11 @@ export type ConfigurationArchiveStatusCreatingStatusEnum = typeof ConfigurationA
 export type ConfigurationArchiveStatusErrorStatusEnum = typeof ConfigurationArchiveStatusErrorStatusEnum[keyof typeof ConfigurationArchiveStatusErrorStatusEnum];
 export type ConfigurationArchiveStatusSuccessStatusEnum = typeof ConfigurationArchiveStatusSuccessStatusEnum[keyof typeof ConfigurationArchiveStatusSuccessStatusEnum];
 export type ConfiguredPoseInverseResponseResponse = Array<Array<number>> | ConfiguredPoseInverseFailedResponse;
+export type ControllerCoordinateSystemReferenceTypeEnum = typeof ControllerCoordinateSystemReferenceTypeEnum[keyof typeof ControllerCoordinateSystemReferenceTypeEnum];
 export type ConvertVendorConfiguredPoseRequestVendorConfiguredPoses = Array<AbbConfiguredPose> | Array<KukaConfiguredPose>;
 export type ConvexHullShapeTypeEnum = typeof ConvexHullShapeTypeEnum[keyof typeof ConvexHullShapeTypeEnum];
 export type CylinderShapeTypeEnum = typeof CylinderShapeTypeEnum[keyof typeof CylinderShapeTypeEnum];
+export type DatasetFrameReferenceTypeEnum = typeof DatasetFrameReferenceTypeEnum[keyof typeof DatasetFrameReferenceTypeEnum];
 export type DatasetPoseReferenceTypeEnum = typeof DatasetPoseReferenceTypeEnum[keyof typeof DatasetPoseReferenceTypeEnum];
 export type Direction = typeof Direction[keyof typeof Direction];
 export type DirectionConstraintConstraintNameEnum = typeof DirectionConstraintConstraintNameEnum[keyof typeof DirectionConstraintConstraintNameEnum];
@@ -2357,6 +2510,13 @@ export type FeedbackSingularityErrorFeedbackNameEnum = typeof FeedbackSingularit
 export type FeedbackStartJointsMissingErrorFeedbackNameEnum = typeof FeedbackStartJointsMissingErrorFeedbackNameEnum[keyof typeof FeedbackStartJointsMissingErrorFeedbackNameEnum];
 export type FeedbackTorqueExceededErrorFeedbackNameEnum = typeof FeedbackTorqueExceededErrorFeedbackNameEnum[keyof typeof FeedbackTorqueExceededErrorFeedbackNameEnum];
 export type FloatValueValueTypeEnum = typeof FloatValueValueTypeEnum[keyof typeof FloatValueValueTypeEnum];
+export type FrameReference = {
+  type: 'coordinate_system';
+} & ControllerCoordinateSystemReference | {
+  type: 'dataset_frame';
+} & DatasetFrameReference | {
+  type: 'world';
+} & WorldFrameReference;
 export type GeneratedPathMotionCommandTypeEnum = typeof GeneratedPathMotionCommandTypeEnum[keyof typeof GeneratedPathMotionCommandTypeEnum];
 export type GetKinematicConfigurationValidationErrorAllOfData = ErrorInvalidJointCount | ErrorUnsupportedOperation;
 export type InconsistentTrajectorySizeErrorKindEnum = typeof InconsistentTrajectorySizeErrorKindEnum[keyof typeof InconsistentTrajectorySizeErrorKindEnum];
@@ -2367,7 +2527,7 @@ export type InitializeJoggingResponseKindEnum = typeof InitializeJoggingResponse
 export type InitializeMovementRequestMessageTypeEnum = typeof InitializeMovementRequestMessageTypeEnum[keyof typeof InitializeMovementRequestMessageTypeEnum];
 export type InitializeMovementRequestTrajectory = TrajectoryData | TrajectoryId;
 export type InitializeMovementResponseKindEnum = typeof InitializeMovementResponseKindEnum[keyof typeof InitializeMovementResponseKindEnum];
-export type InlinePoseReferenceTypeEnum = typeof InlinePoseReferenceTypeEnum[keyof typeof InlinePoseReferenceTypeEnum];
+export type InlinePoseTypeEnum = typeof InlinePoseTypeEnum[keyof typeof InlinePoseTypeEnum];
 export type IntegerValueValueTypeEnum = typeof IntegerValueValueTypeEnum[keyof typeof IntegerValueValueTypeEnum];
 export type InvalidDofErrorKindEnum = typeof InvalidDofErrorKindEnum[keyof typeof InvalidDofErrorKindEnum];
 export type InverseFeedbackAtIndexErrorFeedback = FeedbackAxisRangeExceeded | FeedbackCollision | FeedbackJointLimitExceeded | FeedbackOutOfWorkspace | FeedbackSingularity;
@@ -2469,6 +2629,7 @@ export type OperatingState = typeof OperatingState[keyof typeof OperatingState];
 export type OperationMode = typeof OperationMode[keyof typeof OperationMode];
 export type OptimizeMotionCommandsStatisticsTerminationReasonEnum = typeof OptimizeMotionCommandsStatisticsTerminationReasonEnum[keyof typeof OptimizeMotionCommandsStatisticsTerminationReasonEnum];
 export type OrientationType = typeof OrientationType[keyof typeof OrientationType];
+export type OtherControllerKindEnum = typeof OtherControllerKindEnum[keyof typeof OtherControllerKindEnum];
 export type PathCartesianPTPPathDefinitionNameEnum = typeof PathCartesianPTPPathDefinitionNameEnum[keyof typeof PathCartesianPTPPathDefinitionNameEnum];
 export type PathCirclePathDefinitionNameEnum = typeof PathCirclePathDefinitionNameEnum[keyof typeof PathCirclePathDefinitionNameEnum];
 export type PathCubicSplinePathDefinitionNameEnum = typeof PathCubicSplinePathDefinitionNameEnum[keyof typeof PathCubicSplinePathDefinitionNameEnum];
@@ -2517,7 +2678,7 @@ export type PoseRef = {
   type: 'dataset_pose';
 } & DatasetPoseReference | {
   type: 'inline_pose';
-} & InlinePoseReference | {
+} & InlinePose | {
   type: 'joint_position';
 } & JointPositionReference | {
   type: 'local_pose';
@@ -2530,7 +2691,7 @@ export type ProjectJointPositionDirectionConstraintValidationErrorAllOfData = Er
 export type RectangleShapeTypeEnum = typeof RectangleShapeTypeEnum[keyof typeof RectangleShapeTypeEnum];
 export type RectangularCapsuleShapeTypeEnum = typeof RectangularCapsuleShapeTypeEnum[keyof typeof RectangularCapsuleShapeTypeEnum];
 export type ReleaseChannel = typeof ReleaseChannel[keyof typeof ReleaseChannel];
-export type RobotControllerConfiguration = AbbController | BostondynamicsController | FanucController | KukaController | StaubliController | TechmanController | UnitreeController | UniversalrobotsController | VirtualController | YaskawaController;
+export type RobotControllerConfiguration = AbbController | BostondynamicsController | FanucController | KukaController | OtherController | StaubliController | TechmanController | UnitreeController | UniversalrobotsController | VirtualController | YaskawaController;
 export type RobotSystemMode = typeof RobotSystemMode[keyof typeof RobotSystemMode];
 export type RRTConnectAlgorithmAlgorithmNameEnum = typeof RRTConnectAlgorithmAlgorithmNameEnum[keyof typeof RRTConnectAlgorithmAlgorithmNameEnum];
 export type RRTConnectAlgorithmStepSize = Range | number;
@@ -2545,6 +2706,7 @@ export type SingularityTypeEnum = typeof SingularityTypeEnum[keyof typeof Singul
 export type Snap7IOArea = typeof Snap7IOArea[keyof typeof Snap7IOArea];
 export type Snap7IODirection = typeof Snap7IODirection[keyof typeof Snap7IODirection];
 export type Snap7IOTypeEnum = typeof Snap7IOTypeEnum[keyof typeof Snap7IOTypeEnum];
+export type SpecifiedKinematicConfigurationTypeEnum = typeof SpecifiedKinematicConfigurationTypeEnum[keyof typeof SpecifiedKinematicConfigurationTypeEnum];
 export type SphereShapeTypeEnum = typeof SphereShapeTypeEnum[keyof typeof SphereShapeTypeEnum];
 export type StartMovementRequestMessageTypeEnum = typeof StartMovementRequestMessageTypeEnum[keyof typeof StartMovementRequestMessageTypeEnum];
 export type StartMovementResponseKindEnum = typeof StartMovementResponseKindEnum[keyof typeof StartMovementResponseKindEnum];
@@ -2589,6 +2751,7 @@ export type UnitType = typeof UnitType[keyof typeof UnitType];
 export type UniversalrobotsControllerKindEnum = typeof UniversalrobotsControllerKindEnum[keyof typeof UniversalrobotsControllerKindEnum];
 export type UnpauseActionChunksRequestMessageTypeEnum = typeof UnpauseActionChunksRequestMessageTypeEnum[keyof typeof UnpauseActionChunksRequestMessageTypeEnum];
 export type UnpauseActionChunksResponseKindEnum = typeof UnpauseActionChunksResponseKindEnum[keyof typeof UnpauseActionChunksResponseKindEnum];
+export type UnspecifiedKinematicConfigurationTypeEnum = typeof UnspecifiedKinematicConfigurationTypeEnum[keyof typeof UnspecifiedKinematicConfigurationTypeEnum];
 export type VirtualControllerKindEnum = typeof VirtualControllerKindEnum[keyof typeof VirtualControllerKindEnum];
 export type WaitForIOCommandTypeEnum = typeof WaitForIOCommandTypeEnum[keyof typeof WaitForIOCommandTypeEnum];
 export type WaitForTimeCommandTypeEnum = typeof WaitForTimeCommandTypeEnum[keyof typeof WaitForTimeCommandTypeEnum];
@@ -2597,6 +2760,7 @@ export type WaypointCoordinates = {
 } & JointWaypoint | {
   kind: 'POSE';
 } & PoseWaypoint;
+export type WorldFrameReferenceTypeEnum = typeof WorldFrameReferenceTypeEnum[keyof typeof WorldFrameReferenceTypeEnum];
 export type YaskawaControllerKindEnum = typeof YaskawaControllerKindEnum[keyof typeof YaskawaControllerKindEnum];
 export type ZodValidationErrorErrorCodeEnum = typeof ZodValidationErrorErrorCodeEnum[keyof typeof ZodValidationErrorErrorCodeEnum];
 export type ZodValidationErrorErrorDetailsInnerPathInner = number | string;
@@ -2656,6 +2820,14 @@ export declare class CellApi extends BaseAPI {
   updateCell(_: string, _: Cell, _?: number, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<void, any, {}>>;
   updateCellVersion(_: string, _: UpdateCellVersionRequest, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<void, any, {}>>;
 }
+export declare class CommandRoutinesApi extends BaseAPI {
+  getCommandRoutineRun(_: string, _: string, _: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<CommandRoutineRun, any, {}>>;
+  listCommandRoutineRuns(_: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<CommandRoutineRunList, any, {}>>;
+  listControllerCommandRoutineRuns(_: string, _: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<CommandRoutineRunList, any, {}>>;
+  planCommandRoutine(_: string, _: PlanCommandRoutineRequest, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<PlanCommandRoutineResponse, any, {}>>;
+  startCommandRoutineRun(_: string, _: string, _: StartCommandRoutineRunRequest, _?: number, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<CommandRoutineRun, any, {}>>;
+  stopCommandRoutineRun(_: string, _: string, _: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<CommandRoutineRun, any, {}>>;
+}
 export declare class Configuration {
   apiKey?: string | Promise<string> | ((_: string) => string) | ((_: string) => Promise<string>);
   username?: string;
@@ -2698,6 +2870,7 @@ export declare class DatasetsApi extends BaseAPI {
   getDataset(_: string, _: string, _?: number, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<GetDatasetResponse, any, {}>>;
   getDatasets(_: string, _?: string, _?: boolean, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<Dataset[], any, {}>>;
   localizeDatasetFramePose(_: string, _: string, _: string, _: Array<Pose>, _?: number, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<Pose[], any, {}>>;
+  resolveDatasetCommandRoutine(_: string, _: string, _: string, _?: number, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<CommandRoutine, any, {}>>;
   resolveDatasetFramePose(_: string, _: string, _: string, _: Array<Pose>, _?: number, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<Pose[], any, {}>>;
 }
 export declare class JoggingApi extends BaseAPI {
@@ -2725,8 +2898,11 @@ export declare class MotionGroupApi extends BaseAPI {
 export declare class MotionGroupModelsApi extends BaseAPI {
   copyMotionGroupModel(_: string, _: CopyMotionGroupModelRequest, _?: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<MotionGroupModelDescription, any, {}>>;
   deleteExperimentalMotionGroupModel(_: string, _?: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<void, any, {}>>;
-  exportMotionGroupModel(_: string, _?: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<File, any, {}>>;
+  exportMotionGroupModel(_: string, _?: string, _?: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<File, any, {}>>;
   getConfigurationForMotionGroup(_: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<MotionGroupConfiguration, any, {}>>;
+  getExperimentalMotionGroupDynamicModel(_: string, _?: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<File, any, {}>>;
+  getExperimentalMotionGroupHomejoints(_: string, _?: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<File, any, {}>>;
+  getExperimentalMotionGroupLimitModel(_: string, _?: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<File, any, {}>>;
   getMotionGroupCollisionModel(_: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<{
     [key: string]: Collider;
   }[], any, {}>>;
@@ -2735,10 +2911,14 @@ export declare class MotionGroupModelsApi extends BaseAPI {
   getMotionGroupHomejoints(_: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<number[], any, {}>>;
   getMotionGroupKinematicModel(_: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<KinematicModel, any, {}>>;
   getMotionGroupLimitModel(_: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<OperationLimits, any, {}>>;
+  getMotionGroupModelVersions(_: string, _?: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<MotionGroupModelVersion[], any, {}>>;
   getMotionGroupModels(_?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<string[], any, {}>>;
   getMotionGroupModelsCatalog(_?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<MotionGroupModelCatalog[], any, {}>>;
   getMotionGroupUsdModel(_: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<File, any, {}>>;
   importMotionGroupModel(_: File, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<MotionGroupModelDescription, any, {}>>;
+  setExperimentalMotionGroupDynamicModel(_: string, _: File, _?: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<void, any, {}>>;
+  setExperimentalMotionGroupHomejoints(_: string, _: File, _?: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<void, any, {}>>;
+  setExperimentalMotionGroupLimitModel(_: string, _: File, _?: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<void, any, {}>>;
 }
 export declare class Nova {
   readonly api: NovaAPIClient;
@@ -2778,6 +2958,13 @@ export declare class RobotConfigurationsApi extends BaseAPI {
 }
 export declare class SessionApi extends BaseAPI {
   getSession(_?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<SessionResponse, any, {}>>;
+}
+export declare class StoreBucketApi extends BaseAPI {
+  createBucket(_: string, _: Bucket, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<Bucket, any, {}>>;
+  deleteBucket(_: string, _: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<void, any, {}>>;
+  getBucket(_: string, _: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<Bucket, any, {}>>;
+  listBuckets(_: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<Bucket[], any, {}>>;
+  updateBucket(_: string, _: string, _: BucketVersioning, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<Bucket, any, {}>>;
 }
 export declare class StoreCollisionComponentsApi extends BaseAPI {
   deleteStoredCollider(_: string, _: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<void, any, {}>>;
@@ -2830,9 +3017,12 @@ export declare class StoreCollisionSetupsApi extends BaseAPI {
 export declare class StoreObjectApi extends BaseAPI {
   clearAllObjects(_: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<void, any, {}>>;
   deleteObject(_: string, _: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<void, any, {}>>;
-  getObject(_: string, _: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<File, any, {}>>;
-  getObjectMetadata(_: string, _: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<void, any, {}>>;
+  getObject(_: string, _: string, _?: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<File, any, {}>>;
+  getObjectMetadata(_: string, _: string, _?: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<void, any, {}>>;
+  getStorageUsage(_: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<StorageUsage, any, {}>>;
   listAllObjectKeys(_: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<string[], any, {}>>;
+  listObjectKeys(_: string, _?: string, _?: number, _?: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<ObjectKeyPage, any, {}>>;
+  listObjectVersions(_: string, _: string, _?: number, _?: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<ObjectVersionPage, any, {}>>;
   storeObject(_: string, _: string, _?: {
     [key: string]: string;
   }, _?: any, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<void, any, {}>>;
@@ -2848,6 +3038,7 @@ export declare class SystemApi extends BaseAPI {
   getNetworkInterfaces(_?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<NetworkInterface[], any, {}>>;
   getNetworkState(_?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<NetworkState, any, {}>>;
   getSystemFeatures(_?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<SystemFeatures, any, {}>>;
+  getSystemPlatform(_?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<SystemPlatform, any, {}>>;
   getSystemStatus(_?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<ServiceStatus[], any, {}>>;
   getSystemVersion(_?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<string, any, {}>>;
   listConfigurationResources(_?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<ConfigurationResource[], any, {}>>;
@@ -2888,10 +3079,12 @@ export declare class VirtualControllerApi extends BaseAPI {
   getMotionGroupState(_: string, _: string, _: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<MotionGroupJoints, any, {}>>;
   getMotionGroups(_: string, _: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<MotionGroupInfo[], any, {}>>;
   getOperationMode(_: string, _: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<OpMode, any, {}>>;
+  getVirtualControllerCurrentTcp(_: string, _: string, _: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<RobotTcp, any, {}>>;
   getVirtualControllerMounting(_: string, _: string, _: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<CoordinateSystem, any, {}>>;
   getVirtualControllerSafetyZones(_: string, _: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<SafetyZones, any, {}>>;
   listVirtualControllerCoordinateSystems(_: string, _: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<CoordinateSystem[], any, {}>>;
   listVirtualControllerTcps(_: string, _: string, _: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<RobotTcp[], any, {}>>;
+  selectVirtualControllerTcp(_: string, _: string, _: string, _: string, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<void, any, {}>>;
   setEmergencyStop(_: string, _: string, _?: boolean, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<void, any, {}>>;
   setMotionGroupState(_: string, _: string, _: string, _: MotionGroupJoints, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<void, any, {}>>;
   setOperationMode(_: string, _: string, _: OperationMode, _?: RawAxiosRequestConfig): Promise<_$axios.AxiosResponse<void, any, {}>>;
@@ -3059,6 +3252,30 @@ export declare const COLLECTION_FORMATS: {
   tsv: string;
   pipes: string;
 };
+export declare const CommandRoutinesApiAxiosParamCreator: (configuration?: Configuration) => {
+  getCommandRoutineRun: (cell: string, controller: string, run: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
+  listCommandRoutineRuns: (cell: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
+  listControllerCommandRoutineRuns: (cell: string, controller: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
+  planCommandRoutine: (cell: string, planCommandRoutineRequest: PlanCommandRoutineRequest, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
+  startCommandRoutineRun: (cell: string, controller: string, startCommandRoutineRunRequest: StartCommandRoutineRunRequest, timeout?: number, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
+  stopCommandRoutineRun: (cell: string, controller: string, run: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
+};
+export declare const CommandRoutinesApiFactory: (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) => {
+  getCommandRoutineRun(cell: string, controller: string, run: string, options?: RawAxiosRequestConfig): AxiosPromise<CommandRoutineRun>;
+  listCommandRoutineRuns(cell: string, options?: RawAxiosRequestConfig): AxiosPromise<CommandRoutineRunList>;
+  listControllerCommandRoutineRuns(cell: string, controller: string, options?: RawAxiosRequestConfig): AxiosPromise<CommandRoutineRunList>;
+  planCommandRoutine(cell: string, planCommandRoutineRequest: PlanCommandRoutineRequest, options?: RawAxiosRequestConfig): AxiosPromise<PlanCommandRoutineResponse>;
+  startCommandRoutineRun(cell: string, controller: string, startCommandRoutineRunRequest: StartCommandRoutineRunRequest, timeout?: number, options?: RawAxiosRequestConfig): AxiosPromise<CommandRoutineRun>;
+  stopCommandRoutineRun(cell: string, controller: string, run: string, options?: RawAxiosRequestConfig): AxiosPromise<CommandRoutineRun>;
+};
+export declare const CommandRoutinesApiFp: (configuration?: Configuration) => {
+  getCommandRoutineRun(cell: string, controller: string, run: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommandRoutineRun>>;
+  listCommandRoutineRuns(cell: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommandRoutineRunList>>;
+  listControllerCommandRoutineRuns(cell: string, controller: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommandRoutineRunList>>;
+  planCommandRoutine(cell: string, planCommandRoutineRequest: PlanCommandRoutineRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PlanCommandRoutineResponse>>;
+  startCommandRoutineRun(cell: string, controller: string, startCommandRoutineRunRequest: StartCommandRoutineRunRequest, timeout?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommandRoutineRun>>;
+  stopCommandRoutineRun(cell: string, controller: string, run: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommandRoutineRun>>;
+};
 export declare const ControllerApiAxiosParamCreator: (configuration?: Configuration) => {
   addRobotController: (cell: string, robotController: RobotController, completionTimeout?: number, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
   clearRobotControllers: (cell: string, completionTimeout?: number, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
@@ -3134,6 +3351,7 @@ export declare const DatasetsApiAxiosParamCreator: (configuration?: Configuratio
   getDataset: (cell: string, dataset: string, revision?: number, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
   getDatasets: (cell: string, dataset?: string, latestOnly?: boolean, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
   localizeDatasetFramePose: (cell: string, dataset: string, frame: string, poses: Array<Pose>, revision?: number, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
+  resolveDatasetCommandRoutine: (cell: string, dataset: string, commandRoutine: string, revision?: number, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
   resolveDatasetFramePose: (cell: string, dataset: string, frame: string, poses: Array<Pose>, revision?: number, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
 };
 export declare const DatasetsApiFactory: (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) => {
@@ -3142,6 +3360,7 @@ export declare const DatasetsApiFactory: (configuration?: Configuration, basePat
   getDataset(cell: string, dataset: string, revision?: number, options?: RawAxiosRequestConfig): AxiosPromise<GetDatasetResponse>;
   getDatasets(cell: string, dataset?: string, latestOnly?: boolean, options?: RawAxiosRequestConfig): AxiosPromise<Array<Dataset>>;
   localizeDatasetFramePose(cell: string, dataset: string, frame: string, poses: Array<Pose>, revision?: number, options?: RawAxiosRequestConfig): AxiosPromise<Array<Pose>>;
+  resolveDatasetCommandRoutine(cell: string, dataset: string, commandRoutine: string, revision?: number, options?: RawAxiosRequestConfig): AxiosPromise<CommandRoutine>;
   resolveDatasetFramePose(cell: string, dataset: string, frame: string, poses: Array<Pose>, revision?: number, options?: RawAxiosRequestConfig): AxiosPromise<Array<Pose>>;
 };
 export declare const DatasetsApiFp: (configuration?: Configuration) => {
@@ -3150,6 +3369,7 @@ export declare const DatasetsApiFp: (configuration?: Configuration) => {
   getDataset(cell: string, dataset: string, revision?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<GetDatasetResponse>>;
   getDatasets(cell: string, dataset?: string, latestOnly?: boolean, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<Dataset>>>;
   localizeDatasetFramePose(cell: string, dataset: string, frame: string, poses: Array<Pose>, revision?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<Pose>>>;
+  resolveDatasetCommandRoutine(cell: string, dataset: string, commandRoutine: string, revision?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommandRoutine>>;
   resolveDatasetFramePose(cell: string, dataset: string, frame: string, poses: Array<Pose>, revision?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<Pose>>>;
 };
 export declare const JoggingApiAxiosParamCreator: (configuration?: Configuration) => {
@@ -3221,24 +3441,34 @@ export declare const MotionGroupApiFp: (configuration?: Configuration) => {
 export declare const MotionGroupModelsApiAxiosParamCreator: (configuration?: Configuration) => {
   copyMotionGroupModel: (motionGroupModel: string, copyMotionGroupModelRequest: CopyMotionGroupModelRequest, serialNumber?: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
   deleteExperimentalMotionGroupModel: (motionGroupModel: string, serialNumber?: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
-  exportMotionGroupModel: (motionGroupModel: string, serialNumber?: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
+  exportMotionGroupModel: (motionGroupModel: string, serialNumber?: string, version?: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
   getConfigurationForMotionGroup: (motionGroupModel: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
+  getExperimentalMotionGroupDynamicModel: (motionGroupModel: string, serialNumber?: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
+  getExperimentalMotionGroupHomejoints: (motionGroupModel: string, serialNumber?: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
+  getExperimentalMotionGroupLimitModel: (motionGroupModel: string, serialNumber?: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
   getMotionGroupCollisionModel: (motionGroupModel: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
   getMotionGroupDynamicModel: (motionGroupModel: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
   getMotionGroupGlbModel: (motionGroupModel: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
   getMotionGroupHomejoints: (motionGroupModel: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
   getMotionGroupKinematicModel: (motionGroupModel: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
   getMotionGroupLimitModel: (motionGroupModel: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
+  getMotionGroupModelVersions: (motionGroupModel: string, serialNumber?: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
   getMotionGroupModels: (options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
   getMotionGroupModelsCatalog: (options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
   getMotionGroupUsdModel: (motionGroupModel: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
   importMotionGroupModel: (body: File, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
+  setExperimentalMotionGroupDynamicModel: (motionGroupModel: string, body: File, serialNumber?: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
+  setExperimentalMotionGroupHomejoints: (motionGroupModel: string, body: File, serialNumber?: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
+  setExperimentalMotionGroupLimitModel: (motionGroupModel: string, body: File, serialNumber?: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
 };
 export declare const MotionGroupModelsApiFactory: (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) => {
   copyMotionGroupModel(motionGroupModel: string, copyMotionGroupModelRequest: CopyMotionGroupModelRequest, serialNumber?: string, options?: RawAxiosRequestConfig): AxiosPromise<MotionGroupModelDescription>;
   deleteExperimentalMotionGroupModel(motionGroupModel: string, serialNumber?: string, options?: RawAxiosRequestConfig): AxiosPromise<void>;
-  exportMotionGroupModel(motionGroupModel: string, serialNumber?: string, options?: RawAxiosRequestConfig): AxiosPromise<File>;
+  exportMotionGroupModel(motionGroupModel: string, serialNumber?: string, version?: string, options?: RawAxiosRequestConfig): AxiosPromise<File>;
   getConfigurationForMotionGroup(motionGroupModel: string, options?: RawAxiosRequestConfig): AxiosPromise<MotionGroupConfiguration>;
+  getExperimentalMotionGroupDynamicModel(motionGroupModel: string, serialNumber?: string, options?: RawAxiosRequestConfig): AxiosPromise<File>;
+  getExperimentalMotionGroupHomejoints(motionGroupModel: string, serialNumber?: string, options?: RawAxiosRequestConfig): AxiosPromise<File>;
+  getExperimentalMotionGroupLimitModel(motionGroupModel: string, serialNumber?: string, options?: RawAxiosRequestConfig): AxiosPromise<File>;
   getMotionGroupCollisionModel(motionGroupModel: string, options?: RawAxiosRequestConfig): AxiosPromise<Array<{
     [key: string]: Collider;
   }>>;
@@ -3247,16 +3477,23 @@ export declare const MotionGroupModelsApiFactory: (configuration?: Configuration
   getMotionGroupHomejoints(motionGroupModel: string, options?: RawAxiosRequestConfig): AxiosPromise<Array<number>>;
   getMotionGroupKinematicModel(motionGroupModel: string, options?: RawAxiosRequestConfig): AxiosPromise<KinematicModel>;
   getMotionGroupLimitModel(motionGroupModel: string, options?: RawAxiosRequestConfig): AxiosPromise<OperationLimits>;
+  getMotionGroupModelVersions(motionGroupModel: string, serialNumber?: string, options?: RawAxiosRequestConfig): AxiosPromise<Array<MotionGroupModelVersion>>;
   getMotionGroupModels(options?: RawAxiosRequestConfig): AxiosPromise<Array<string>>;
   getMotionGroupModelsCatalog(options?: RawAxiosRequestConfig): AxiosPromise<Array<MotionGroupModelCatalog>>;
   getMotionGroupUsdModel(motionGroupModel: string, options?: RawAxiosRequestConfig): AxiosPromise<File>;
   importMotionGroupModel(body: File, options?: RawAxiosRequestConfig): AxiosPromise<MotionGroupModelDescription>;
+  setExperimentalMotionGroupDynamicModel(motionGroupModel: string, body: File, serialNumber?: string, options?: RawAxiosRequestConfig): AxiosPromise<void>;
+  setExperimentalMotionGroupHomejoints(motionGroupModel: string, body: File, serialNumber?: string, options?: RawAxiosRequestConfig): AxiosPromise<void>;
+  setExperimentalMotionGroupLimitModel(motionGroupModel: string, body: File, serialNumber?: string, options?: RawAxiosRequestConfig): AxiosPromise<void>;
 };
 export declare const MotionGroupModelsApiFp: (configuration?: Configuration) => {
   copyMotionGroupModel(motionGroupModel: string, copyMotionGroupModelRequest: CopyMotionGroupModelRequest, serialNumber?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<MotionGroupModelDescription>>;
   deleteExperimentalMotionGroupModel(motionGroupModel: string, serialNumber?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>>;
-  exportMotionGroupModel(motionGroupModel: string, serialNumber?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<File>>;
+  exportMotionGroupModel(motionGroupModel: string, serialNumber?: string, version?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<File>>;
   getConfigurationForMotionGroup(motionGroupModel: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<MotionGroupConfiguration>>;
+  getExperimentalMotionGroupDynamicModel(motionGroupModel: string, serialNumber?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<File>>;
+  getExperimentalMotionGroupHomejoints(motionGroupModel: string, serialNumber?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<File>>;
+  getExperimentalMotionGroupLimitModel(motionGroupModel: string, serialNumber?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<File>>;
   getMotionGroupCollisionModel(motionGroupModel: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<{
     [key: string]: Collider;
   }>>>;
@@ -3265,10 +3502,14 @@ export declare const MotionGroupModelsApiFp: (configuration?: Configuration) => 
   getMotionGroupHomejoints(motionGroupModel: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<number>>>;
   getMotionGroupKinematicModel(motionGroupModel: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<KinematicModel>>;
   getMotionGroupLimitModel(motionGroupModel: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<OperationLimits>>;
+  getMotionGroupModelVersions(motionGroupModel: string, serialNumber?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<MotionGroupModelVersion>>>;
   getMotionGroupModels(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<string>>>;
   getMotionGroupModelsCatalog(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<MotionGroupModelCatalog>>>;
   getMotionGroupUsdModel(motionGroupModel: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<File>>;
   importMotionGroupModel(body: File, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<MotionGroupModelDescription>>;
+  setExperimentalMotionGroupDynamicModel(motionGroupModel: string, body: File, serialNumber?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>>;
+  setExperimentalMotionGroupHomejoints(motionGroupModel: string, body: File, serialNumber?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>>;
+  setExperimentalMotionGroupLimitModel(motionGroupModel: string, body: File, serialNumber?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>>;
 };
 export declare const NOVACloudApiAxiosParamCreator: (configuration?: Configuration) => {
   connectToNovaCloud: (completionTimeout?: number, cloudConnectionRequest?: CloudConnectionRequest, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
@@ -3327,6 +3568,27 @@ export declare const SessionApiFactory: (configuration?: Configuration, basePath
 };
 export declare const SessionApiFp: (configuration?: Configuration) => {
   getSession(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SessionResponse>>;
+};
+export declare const StoreBucketApiAxiosParamCreator: (configuration?: Configuration) => {
+  createBucket: (cell: string, bucket: Bucket, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
+  deleteBucket: (cell: string, bucket: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
+  getBucket: (cell: string, bucket: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
+  listBuckets: (cell: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
+  updateBucket: (cell: string, bucket: string, bucketVersioning: BucketVersioning, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
+};
+export declare const StoreBucketApiFactory: (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) => {
+  createBucket(cell: string, bucket: Bucket, options?: RawAxiosRequestConfig): AxiosPromise<Bucket>;
+  deleteBucket(cell: string, bucket: string, options?: RawAxiosRequestConfig): AxiosPromise<void>;
+  getBucket(cell: string, bucket: string, options?: RawAxiosRequestConfig): AxiosPromise<Bucket>;
+  listBuckets(cell: string, options?: RawAxiosRequestConfig): AxiosPromise<Array<Bucket>>;
+  updateBucket(cell: string, bucket: string, bucketVersioning: BucketVersioning, options?: RawAxiosRequestConfig): AxiosPromise<Bucket>;
+};
+export declare const StoreBucketApiFp: (configuration?: Configuration) => {
+  createBucket(cell: string, bucket: Bucket, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Bucket>>;
+  deleteBucket(cell: string, bucket: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>>;
+  getBucket(cell: string, bucket: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Bucket>>;
+  listBuckets(cell: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<Bucket>>>;
+  updateBucket(cell: string, bucket: string, bucketVersioning: BucketVersioning, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Bucket>>;
 };
 export declare const StoreCollisionComponentsApiAxiosParamCreator: (configuration?: Configuration) => {
   deleteStoredCollider: (cell: string, collider: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
@@ -3455,9 +3717,12 @@ export declare const StoreCollisionSetupsApiFp: (configuration?: Configuration) 
 export declare const StoreObjectApiAxiosParamCreator: (configuration?: Configuration) => {
   clearAllObjects: (cell: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
   deleteObject: (cell: string, key: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
-  getObject: (cell: string, key: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
-  getObjectMetadata: (cell: string, key: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
+  getObject: (cell: string, key: string, versionId?: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
+  getObjectMetadata: (cell: string, key: string, versionId?: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
+  getStorageUsage: (cell: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
   listAllObjectKeys: (cell: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
+  listObjectKeys: (cell: string, prefix?: string, pageSize?: number, continuationToken?: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
+  listObjectVersions: (cell: string, key: string, pageSize?: number, continuationToken?: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
   storeObject: (cell: string, key: string, xMetadata?: {
     [key: string]: string;
   }, anyValue?: any, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
@@ -3465,9 +3730,12 @@ export declare const StoreObjectApiAxiosParamCreator: (configuration?: Configura
 export declare const StoreObjectApiFactory: (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) => {
   clearAllObjects(cell: string, options?: RawAxiosRequestConfig): AxiosPromise<void>;
   deleteObject(cell: string, key: string, options?: RawAxiosRequestConfig): AxiosPromise<void>;
-  getObject(cell: string, key: string, options?: RawAxiosRequestConfig): AxiosPromise<File>;
-  getObjectMetadata(cell: string, key: string, options?: RawAxiosRequestConfig): AxiosPromise<void>;
+  getObject(cell: string, key: string, versionId?: string, options?: RawAxiosRequestConfig): AxiosPromise<File>;
+  getObjectMetadata(cell: string, key: string, versionId?: string, options?: RawAxiosRequestConfig): AxiosPromise<void>;
+  getStorageUsage(cell: string, options?: RawAxiosRequestConfig): AxiosPromise<StorageUsage>;
   listAllObjectKeys(cell: string, options?: RawAxiosRequestConfig): AxiosPromise<Array<string>>;
+  listObjectKeys(cell: string, prefix?: string, pageSize?: number, continuationToken?: string, options?: RawAxiosRequestConfig): AxiosPromise<ObjectKeyPage>;
+  listObjectVersions(cell: string, key: string, pageSize?: number, continuationToken?: string, options?: RawAxiosRequestConfig): AxiosPromise<ObjectVersionPage>;
   storeObject(cell: string, key: string, xMetadata?: {
     [key: string]: string;
   }, anyValue?: any, options?: RawAxiosRequestConfig): AxiosPromise<void>;
@@ -3475,9 +3743,12 @@ export declare const StoreObjectApiFactory: (configuration?: Configuration, base
 export declare const StoreObjectApiFp: (configuration?: Configuration) => {
   clearAllObjects(cell: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>>;
   deleteObject(cell: string, key: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>>;
-  getObject(cell: string, key: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<File>>;
-  getObjectMetadata(cell: string, key: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>>;
+  getObject(cell: string, key: string, versionId?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<File>>;
+  getObjectMetadata(cell: string, key: string, versionId?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>>;
+  getStorageUsage(cell: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<StorageUsage>>;
   listAllObjectKeys(cell: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<string>>>;
+  listObjectKeys(cell: string, prefix?: string, pageSize?: number, continuationToken?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ObjectKeyPage>>;
+  listObjectVersions(cell: string, key: string, pageSize?: number, continuationToken?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ObjectVersionPage>>;
   storeObject(cell: string, key: string, xMetadata?: {
     [key: string]: string;
   }, anyValue?: any, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>>;
@@ -3493,6 +3764,7 @@ export declare const SystemApiAxiosParamCreator: (configuration?: Configuration)
   getNetworkInterfaces: (options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
   getNetworkState: (options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
   getSystemFeatures: (options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
+  getSystemPlatform: (options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
   getSystemStatus: (options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
   getSystemVersion: (options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
   listConfigurationResources: (options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
@@ -3510,6 +3782,7 @@ export declare const SystemApiFactory: (configuration?: Configuration, basePath?
   getNetworkInterfaces(options?: RawAxiosRequestConfig): AxiosPromise<Array<NetworkInterface>>;
   getNetworkState(options?: RawAxiosRequestConfig): AxiosPromise<NetworkState>;
   getSystemFeatures(options?: RawAxiosRequestConfig): AxiosPromise<SystemFeatures>;
+  getSystemPlatform(options?: RawAxiosRequestConfig): AxiosPromise<SystemPlatform>;
   getSystemStatus(options?: RawAxiosRequestConfig): AxiosPromise<Array<ServiceStatus>>;
   getSystemVersion(options?: RawAxiosRequestConfig): AxiosPromise<string>;
   listConfigurationResources(options?: RawAxiosRequestConfig): AxiosPromise<Array<ConfigurationResource>>;
@@ -3527,6 +3800,7 @@ export declare const SystemApiFp: (configuration?: Configuration) => {
   getNetworkInterfaces(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<NetworkInterface>>>;
   getNetworkState(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<NetworkState>>;
   getSystemFeatures(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SystemFeatures>>;
+  getSystemPlatform(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SystemPlatform>>;
   getSystemStatus(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<ServiceStatus>>>;
   getSystemVersion(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<string>>;
   listConfigurationResources(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<ConfigurationResource>>>;
@@ -3609,10 +3883,12 @@ export declare const VirtualControllerApiAxiosParamCreator: (configuration?: Con
   getMotionGroupState: (cell: string, controller: string, motionGroup: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
   getMotionGroups: (cell: string, controller: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
   getOperationMode: (cell: string, controller: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
+  getVirtualControllerCurrentTcp: (cell: string, controller: string, motionGroup: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
   getVirtualControllerMounting: (cell: string, controller: string, motionGroup: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
   getVirtualControllerSafetyZones: (cell: string, controller: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
   listVirtualControllerCoordinateSystems: (cell: string, controller: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
   listVirtualControllerTcps: (cell: string, controller: string, motionGroup: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
+  selectVirtualControllerTcp: (cell: string, controller: string, motionGroup: string, tcp: string, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
   setEmergencyStop: (cell: string, controller: string, active?: boolean, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
   setMotionGroupState: (cell: string, controller: string, motionGroup: string, motionGroupJoints: MotionGroupJoints, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
   setOperationMode: (cell: string, controller: string, mode: OperationMode, options?: RawAxiosRequestConfig) => Promise<RequestArgs>;
@@ -3631,10 +3907,12 @@ export declare const VirtualControllerApiFactory: (configuration?: Configuration
   getMotionGroupState(cell: string, controller: string, motionGroup: string, options?: RawAxiosRequestConfig): AxiosPromise<MotionGroupJoints>;
   getMotionGroups(cell: string, controller: string, options?: RawAxiosRequestConfig): AxiosPromise<Array<MotionGroupInfo>>;
   getOperationMode(cell: string, controller: string, options?: RawAxiosRequestConfig): AxiosPromise<OpMode>;
+  getVirtualControllerCurrentTcp(cell: string, controller: string, motionGroup: string, options?: RawAxiosRequestConfig): AxiosPromise<RobotTcp>;
   getVirtualControllerMounting(cell: string, controller: string, motionGroup: string, options?: RawAxiosRequestConfig): AxiosPromise<CoordinateSystem>;
   getVirtualControllerSafetyZones(cell: string, controller: string, options?: RawAxiosRequestConfig): AxiosPromise<SafetyZones>;
   listVirtualControllerCoordinateSystems(cell: string, controller: string, options?: RawAxiosRequestConfig): AxiosPromise<Array<CoordinateSystem>>;
   listVirtualControllerTcps(cell: string, controller: string, motionGroup: string, options?: RawAxiosRequestConfig): AxiosPromise<Array<RobotTcp>>;
+  selectVirtualControllerTcp(cell: string, controller: string, motionGroup: string, tcp: string, options?: RawAxiosRequestConfig): AxiosPromise<void>;
   setEmergencyStop(cell: string, controller: string, active?: boolean, options?: RawAxiosRequestConfig): AxiosPromise<void>;
   setMotionGroupState(cell: string, controller: string, motionGroup: string, motionGroupJoints: MotionGroupJoints, options?: RawAxiosRequestConfig): AxiosPromise<void>;
   setOperationMode(cell: string, controller: string, mode: OperationMode, options?: RawAxiosRequestConfig): AxiosPromise<void>;
@@ -3653,10 +3931,12 @@ export declare const VirtualControllerApiFp: (configuration?: Configuration) => 
   getMotionGroupState(cell: string, controller: string, motionGroup: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<MotionGroupJoints>>;
   getMotionGroups(cell: string, controller: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<MotionGroupInfo>>>;
   getOperationMode(cell: string, controller: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<OpMode>>;
+  getVirtualControllerCurrentTcp(cell: string, controller: string, motionGroup: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<RobotTcp>>;
   getVirtualControllerMounting(cell: string, controller: string, motionGroup: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CoordinateSystem>>;
   getVirtualControllerSafetyZones(cell: string, controller: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SafetyZones>>;
   listVirtualControllerCoordinateSystems(cell: string, controller: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<CoordinateSystem>>>;
   listVirtualControllerTcps(cell: string, controller: string, motionGroup: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<RobotTcp>>>;
+  selectVirtualControllerTcp(cell: string, controller: string, motionGroup: string, tcp: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>>;
   setEmergencyStop(cell: string, controller: string, active?: boolean, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>>;
   setMotionGroupState(cell: string, controller: string, motionGroup: string, motionGroupJoints: MotionGroupJoints, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>>;
   setOperationMode(cell: string, controller: string, mode: OperationMode, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>>;
